@@ -388,11 +388,24 @@ export function getAudioMap(): Record<string, string> { return audioCache; }
 export async function setAudio(key: string, dataUrl: string | null): Promise<boolean> {
   try {
     await idbSet(`audio:${ACTIVE.audioPrefix}${key}`, dataUrl);
-    if (dataUrl) audioCache = { ...audioCache, [key]: dataUrl };
-    else { const { [key]: _x, ...rest } = audioCache; void _x; audioCache = rest; }
-    return true;
-  } catch { return false; }
+  } catch { /* IndexedDB unavailable → keep in memory for this session */ }
+  if (dataUrl) audioCache = { ...audioCache, [key]: dataUrl };
+  else { const { [key]: _x, ...rest } = audioCache; void _x; audioCache = rest; }
+  bumpMedia();
+  return true;
 }
+
+/* ---------- media change notifications (uploaded lesson photos re-render instantly) ---------- */
+let mediaVersion = 0;
+const mediaListeners = new Set<() => void>();
+function bumpMedia() { mediaVersion++; mediaListeners.forEach((l) => l()); }
+audioReady.then(bumpMedia);
+/** Re-render when uploaded media (photos / sounds) change. */
+export function useMediaVersion() {
+  return useSyncExternalStore((l) => { mediaListeners.add(l); return () => mediaListeners.delete(l); }, () => mediaVersion);
+}
+/** Custom photo uploaded by the teacher for a slot (data URL) */
+export const slotImage = (slot: string): string | undefined => audioCache[`img:${slot}`];
 
 /* ---------- distribute teacher audio to student devices ---------- */
 const PACK_V = lsKey("hajj-audio-pack-v");

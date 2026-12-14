@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 export type MCQ = { q: string; options: string[]; correct: number };
 
 /** A photo with fallback sources (local first, then remote) */
-export type Img = { srcs: string[]; caption?: string; credit?: string; fallback?: string };
+export type Img = { srcs: string[]; caption?: string; credit?: string; fallback?: string; /** replaceable by the teacher (dashboard → صور الدرس) */ slot?: string };
 
 /** Generic content blocks for "read" stations */
 export type Block =
@@ -47,4 +47,6 @@ export type Lesson = {
   syncNs: string;
   audioPrefix: string;
   heroLine: string;
+  /** textbook photos the teacher can replace from the dashboard */
+  photoSlots?: { slot: string; img: Img; where: string }[];
 };

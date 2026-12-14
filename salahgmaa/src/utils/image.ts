@@ -59,3 +59,16 @@ export async function prepareSignature(file: File): Promise<{ full: string; smal
   }
   return { full, small: small.length <= 3600 ? small : "" };
 }
+
+/** Resize a photo for the lesson (max 1280px, JPEG) → data URL (~100–250KB). */
+export async function resizePhoto(file: File, maxW = 1280, quality = 0.82): Promise<string> {
+  const img = await loadImage(file);
+  const s = Math.min(1, maxW / img.naturalWidth, maxW / img.naturalHeight);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * s));
+  c.height = Math.max(1, Math.round(img.naturalHeight * s));
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", quality);
+}

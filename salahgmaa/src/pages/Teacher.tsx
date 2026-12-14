@@ -6,7 +6,10 @@ import { ALL_LESSONS } from "../lessons";
 import { readSiteConfig, loadSiteConfig, saveSiteConfig, type SiteConfig } from "../siteConfig";
 import { PrintSheet, StatBox, th, td } from "../components/PrintSheet";
 import { audioReady, shareAudio, keepAudioShared, onShareStatus, audioFileLimit, type AudioShareStatus } from "../store";
-import { prepareSignature } from "../utils/image";
+import { prepareSignature, resizePhoto } from "../utils/image";
+import { Photo } from "../components/Photo";
+import { slotImage, useMediaVersion } from "../store";
+import type { Img } from "../lessons/types";
 import { printNode } from "../utils/printNode";
 import { allAttempts, attemptPoints, attemptDone, attemptCount, makeBackup, parseBackup, importBackup, type StationResult, type Backup } from "../store";
 import { useStore, actions, totalPoints, doneCount, progressPct, isFinished, sectionLabel, getAudioMap, setAudio, type Student, type Settings } from "../store";
@@ -430,11 +433,11 @@ function AudioShareBar() {
   useEffect(() => { keepAudioShared(); const t = setInterval(keepAudioShared, 20 * 60 * 1000); return () => clearInterval(t); }, []);
   const mb = (n?: number) => (n ? `${(n / 1024 / 1024).toFixed(1)} م.ب` : "");
   const label =
-    st.state === "uploading" ? `⏳ جارٍ إرسال الأصوات (${st.count ?? 0}) إلى أجهزة الطلاب...` :
+    st.state === "uploading" ? `⏳ جارٍ إرسال الأصوات والصور (${st.count ?? 0}) إلى أجهزة الطلاب...` :
     st.state === "unauthorized" ? "🔴 رفضت قاعدة البيانات الحفظ: كلمة مرور المعلم في الإعدادات لا تطابق TEACHER_PASSWORD على Vercel" :
-    st.state === "ok" ? `🟢 ${st.backend === "db" ? "الأصوات محفوظة في قاعدة بيانات Turso ومتاحة لأجهزة الطلاب" : "الأصوات متاحة لأجهزة الطلاب"} — آخر حفظ ${st.at ? new Date(st.at).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : ""} ${mb(st.size)}` :
+    st.state === "ok" ? `🟢 ${st.backend === "db" ? "الأصوات والصور محفوظة في قاعدة بيانات Turso ومتاحة لأجهزة الطلاب" : "الأصوات والصور متاحة لأجهزة الطلاب"} — آخر حفظ ${st.at ? new Date(st.at).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : ""} ${mb(st.size)}` :
     st.state === "toolarge" ? (st.backend === "db" ? "🔴 أحد الملفات أكبر من حد قاعدة البيانات (~3 م.ب للملف) — اختر ملفاً أقصر" : `🔴 حجم الأصوات ${mb(st.size)} أكبر من الحد (14.5 م.ب) — احذف أو اختصر بعض الملفات`) :
-    st.state === "error" ? "🔴 تعذّر الإرسال — تحقق من الإنترنت ثم اضغط «إرسال الآن»" : "⚪ لم تُرسل الأصوات بعد";
+    st.state === "error" ? "🔴 تعذّر الإرسال — تحقق من الإنترنت ثم اضغط «إرسال الآن»" : "⚪ لم تُرسل الأصوات والصور بعد";
   return (
     <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-3 ${st.state === "ok" ? "border-emerald-200 bg-emerald-50" : st.state === "uploading" ? "border-amber-200 bg-amber-50" : st.state === "idle" ? "border-slate-200 bg-slate-50" : "border-rose-200 bg-rose-50"}`}>
       <div>
@@ -442,6 +445,50 @@ function AudioShareBar() {
         <p className="text-xs font-bold text-slate-500">{st.backend === "db" ? "تُحفظ الأصوات تلقائياً في قاعدة البيانات بعد كل رفع أو تسجيل أو حذف، وتصل لأجهزة الطلاب دائماً." : "تُرسل الأصوات تلقائياً بعد كل رفع أو تسجيل أو حذف، وتُحفظ على جهاز كل طالب بعد تحميلها. أبقِ لوحة المعلم مفتوحة أثناء الحصة ليُعاد إرسالها كل ساعتين ونصف."}</p>
       </div>
       <button className="btn-primary px-4 py-2 text-sm" disabled={st.state === "uploading"} onClick={() => { const ks = Object.keys(getAudioMap()); if (ks.length) ks.forEach((k) => shareAudio(0, k)); else shareAudio(0); }}>📤 إرسال الآن لأجهزة الطلاب</button>
+    </div>
+  );
+}
+
+/* ======================= LESSON PHOTOS (replace with the textbook photos) ======================= */
+function PhotoSlotRow({ slot, img, where }: { slot: string; img: Img; where: string }) {
+  useMediaVersion();
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const has = !!slotImage(slot);
+  const onFile = async (f?: File) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { alert("اختر ملف صورة (JPG أو PNG)"); return; }
+    setBusy(true);
+    try {
+      const data = await resizePhoto(f);
+      await setAudio(`img:${slot}`, data);
+      shareAudio(1200, `img:${slot}`);
+      sfx.correct();
+    } catch { alert("تعذّرت قراءة الصورة"); }
+    setBusy(false);
+    if (ref.current) ref.current.value = "";
+  };
+  return (
+    <div className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 p-3 ${has ? "border-emerald-200 bg-emerald-50/50" : "border-emerald-100 bg-white"}`}>
+      <Photo img={img} className="h-24 w-36 shrink-0 border-2 border-white shadow" showCaption={false} />
+      <div className="min-w-40 flex-1">
+        <p className="font-black text-r-deep">{img.caption}</p>
+        <p className="text-xs font-bold text-slate-500">{where}</p>
+        <p className={`mt-1 text-xs font-black ${has ? "text-emerald-700" : "text-amber-700"}`}>{busy ? "⏳ جارٍ الحفظ..." : has ? "✓ صورة الكتاب مرفوعة" : "صورة مؤقتة — ارفع صورة الكتاب"}</p>
+      </div>
+      <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+      <button className="btn-primary px-3 py-2 text-sm" disabled={busy} onClick={() => ref.current?.click()}>📷 {has ? "تغيير الصورة" : "رفع صورة الكتاب"}</button>
+      {has && <button className="btn-ghost px-3 py-2 text-sm" disabled={busy} onClick={async () => { await setAudio(`img:${slot}`, null); shareAudio(1200, `img:${slot}`); }}>↩ الصورة المؤقتة</button>}
+    </div>
+  );
+}
+function PhotoSlotsPanel() {
+  const slots = ACTIVE.photoSlots ?? [];
+  return (
+    <div className="space-y-3">
+      <AudioShareBar />
+      <p className="text-sm font-bold text-slate-600">ارفع صور كتاب الطالب لتظهر في الدرس بدل الصور المؤقتة. صوّر الصورة من الكتاب بالجوال، أو قصّها من صفحة PDF. تُصغَّر تلقائياً وتُحفظ في قاعدة البيانات وتصل لجميع أجهزة الطلاب.</p>
+      {slots.map((s) => <PhotoSlotRow key={s.slot} {...s} />)}
     </div>
   );
 }
@@ -836,6 +883,8 @@ function Dashboard() {
       </section>
 
       {ALL_LESSONS.length > 1 && <Collapse title="📚 إدارة الدروس في الموقع (إخفاء / حذف / الدرس الافتراضي)"><LessonManager flash={flash} /></Collapse>}
+
+      {(ACTIVE.photoSlots?.length ?? 0) > 0 && <Collapse title="🖼️ صور الدرس من الكتاب (رفع صور كتاب الطالب)"><PhotoSlotsPanel /></Collapse>}
 
       <Collapse title="⚙️ إعدادات الصوت والمسابقات وبيانات المدرسة والشهادات"><SettingsPanel /></Collapse>
 

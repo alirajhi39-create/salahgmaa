@@ -1,5 +1,5 @@
 import type { Lesson, Station, MCQ } from "./types";
-import { IMG } from "./jamaahImages";
+import { IMG, BOOK, BOOK_SLOTS } from "./jamaahImages";
 import JamaahArt from "../components/JamaahArt";
 
 const meta = {
@@ -20,7 +20,7 @@ const HADITH_FADL = "«صَلاةُ الجَمَاعَةِ أَفْضَلُ مِ
 const stations: Station[] = [
   {
     id: 1, icon: "⚽", title: "قصة خالد والأذان", points: 10, kind: "mcq",
-    images: [IMG.congregation],
+    images: [BOOK.b1],
     intro: "كان خالدٌ يلعب بالكرة في فناء المنزل، فسمع أذان العصر، فتوقّف عن اللعب، وتوضّأ للصلاة، ثم ذهب إلى المسجد لأداء الصلاة جماعة.",
     questions: [{ q: "ماذا فعل خالد عندما سمع أذان العصر؟", options: ["أكمل اللعب بالكرة", "توقّف عن اللعب وتوضّأ وذهب إلى المسجد", "ذهب إلى النوم", "صلّى بعد انتهاء اللعب بوقت طويل"], correct: 1 }],
   },
@@ -31,7 +31,7 @@ const stations: Station[] = [
       { type: "lead", icon: "🤔", text: "لماذا حرص خالد على الصلاة جماعةً في المسجد؟" },
       { type: "section", icon: "📖", title: "نقرأ الحديث الآتي لنعرف السبب", text: "عن عبدالله بن عمر رضي الله عنهما أنّ رسول الله ﷺ قال:" },
       { type: "quote", text: HADITH_FADL, source: "أخرجه البخاري (٦٤٥)" },
-      { type: "gallery", items: [IMG.rows, IMG.boy] },
+      { type: "gallery", items: [BOOK.b1, BOOK.b2] },
       { type: "cards", items: [["👤", "صلاة الفرد", "درجة واحدة"], ["👥", "صلاة الجماعة", "٢٧ درجة"], ["🕌", "في المسجد", "مع المسلمين"], ["⭐", "أجر عظيم", "من الله تعالى"]] },
       { type: "note", text: "سبب حرص خالد على الصلاة جماعة في المسجد هو: أن صلاة الجماعة أفضل من صلاة الفرد بسبع وعشرين درجة." },
     ],
@@ -46,6 +46,7 @@ const stations: Station[] = [
   },
   {
     id: 4, icon: "❓", title: "سبب حرص خالد", points: 10, kind: "mcq",
+    images: [BOOK.b2],
     questions: [{ q: "سبب حرص خالد على الصلاة جماعة في المسجد هو:", options: ["أن صلاة الجماعة أفضل من صلاة الفرد بسبع وعشرين درجة", "ليلعب مع أصدقائه بعد الصلاة", "لأن المنزل بعيد عن المسجد", "ليتأخر عن الصلاة"], correct: 0 }],
   },
   {
@@ -56,11 +57,12 @@ const stations: Station[] = [
       { type: "section", icon: "📖", title: "الدليل من السنة", text: "عن أبي هريرة رضي الله عنه قال: أتى النبيَّ ﷺ رجلٌ أعمى، فقال: يا رسول الله، إنّه ليس لي قائدٌ يقودني إلى المسجد، فسأل رسولَ الله ﷺ أن يُرخِّص له فيصلّي في بيته، فرخّص له، فلمّا ولّى دعاه فقال:" },
       { type: "quote", text: "«هَلْ تَسْمَعُ النِّدَاءَ بِالصَّلَاةِ؟» قال: نعم، قال: «فَأَجِبْ»", source: "أخرجه مسلم (٦٥٣)" },
       { type: "note", text: "الكلمة الدالة على وجوب صلاة الرجل في المسجد هي: «فأجب»" },
-      { type: "gallery", items: [IMG.minarets, IMG.unity] },
+      { type: "gallery", items: [BOOK.b3, IMG.unity] },
     ],
   },
   {
     id: 6, icon: "🔎", title: "الكلمة الدالة على الوجوب", points: 10, kind: "mcq",
+    images: [BOOK.b3],
     questions: [
       { q: "ما الكلمة في الحديث التي تدل على وجوب صلاة الرجل في المسجد؟", options: ["«فأجب»", "«أعمى»", "«قائد»", "«بيته»"], correct: 0 },
       { q: "الرجل الذي أتى النبيَّ ﷺ يطلب الرخصة كان:", options: ["رجلاً أعمى", "رجلاً مسافراً", "رجلاً تاجراً"], correct: 0 },
@@ -68,13 +70,14 @@ const stations: Station[] = [
   },
   {
     id: 7, icon: "🏫", title: "صلاة الظهر في مدرستي", points: 10, kind: "order",
-    images: [IMG.wudu],
+    images: [IMG.wudu, BOOK.b4],
     prompt: "رتب مشاهد صلاة الظهر في الوقت المخصّص لها في مدرستي بالترتيب الصحيح:",
     items: ["نتوضأ استعداداً للصلاة", "نذهب إلى مصلى المدرسة بهدوء", "نقف في صفوف مستوية", "نصلي جماعة خلف الإمام"],
     success: "أحسنت! هكذا نستعد لصلاة الظهر في مدرستنا ونصليها جماعة.",
   },
   {
     id: 8, icon: "🧩", title: "رتب الكلمات لتصبح جملة مفيدة", points: 10, kind: "order",
+    images: [BOOK.b4],
     prompt: "رتب الكلمات الآتية لتصبح جملة مفيدة:",
     items: ["أُصَلِّي", "الصَّلَوَاتِ", "الخَمْسَ", "جَمَاعَةً", "فِي المَسْجِدِ"],
     success: "ممتاز! «أُصَلِّي الصَّلَوَاتِ الخَمْسَ جَمَاعَةً فِي المَسْجِدِ».",
@@ -100,7 +103,7 @@ const stations: Station[] = [
   },
   {
     id: 11, icon: "✅", title: "صح أم خطأ؟", points: 20, kind: "tf",
-    images: [IMG.congregation],
+    images: [BOOK.b1],
     prompt: "اقرأ كل عبارة جيداً ثم اختر (صح) أو (خطأ).",
     statements: [
       { s: "صلاة الجماعة أفضل من صلاة الفرد بسبع وعشرين درجة.", a: true },
@@ -195,5 +198,6 @@ const jamaah: Lesson = {
   syncNs: "alaroos-jamaah-g3-r8t5w1",
   audioPrefix: "jamaah:",
   heroLine: "أصبحت الآن بطلاً في صلاة الجماعة — فخورون بك جداً، فاحرص على صلاتك في المسجد.",
+  photoSlots: BOOK_SLOTS,
 };
 export default jamaah;
